@@ -1,0 +1,332 @@
+/* Contenedor de la pestaña de Mapa y Rutas */
+.map-tab-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Sección superior: Mapa */
+.map-view-wrapper {
+  flex: 1;
+  position: relative;
+  min-height: 250px;
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Truco Premium de Diseño: Inversión de Colores de OpenStreetMap para Modo Oscuro Sleek */
+.leaflet-tile-pane {
+  filter: invert(90%) hue-rotate(185deg) saturate(350%) brightness(85%) contrast(90%);
+}
+
+.leaflet-container {
+  background: #0f1012 !important;
+}
+
+.leaflet-bar a {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+.leaflet-bar a:hover {
+  background-color: var(--primary-light) !important;
+  color: var(--primary) !important;
+}
+
+/* Popup de Leaflet Moderno */
+.leaflet-popup-content-wrapper {
+  background: var(--bg-surface-glass) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md) !important;
+  box-shadow: var(--shadow-premium) !important;
+}
+
+.leaflet-popup-tip {
+  background: var(--bg-surface) !important;
+}
+
+.leaflet-popup-content h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--secondary);
+  margin-bottom: 4px;
+}
+
+.leaflet-popup-content p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* Panel inferior: Listado y Rutas */
+.map-info-panel {
+  height: 45%;
+  max-height: 350px;
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  z-index: 5;
+}
+
+/* Encabezados del panel */
+.panel-header-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.panel-tab-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  padding: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  border-bottom: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.panel-tab-btn.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+/* Contenido del panel */
+.panel-tab-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: none;
+}
+
+.panel-tab-content.active {
+  display: block;
+}
+
+/* Tarjetas de Negocios Recomendados */
+.places-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.place-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  padding: 14px;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+
+.place-card:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.place-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.place-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.place-badge {
+  background-color: var(--primary-light);
+  color: var(--secondary);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.place-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.place-address {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.place-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.place-offer {
+  font-size: 0.8rem;
+  color: var(--accent);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.place-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-card-action {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: var(--transition-smooth);
+}
+
+.btn-card-action:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.btn-card-action.route-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+/* Tarjetas de Rutas de Barrio */
+.routes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.route-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  padding: 16px;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.route-card:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+}
+
+.route-card.active {
+  border-color: var(--accent);
+  background: rgba(16, 185, 129, 0.06);
+}
+
+.route-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--secondary);
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.route-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.route-stops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.stop-tag {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  color: var(--text-primary);
+  border-radius: 4px;
+}
+
+.btn-route-action {
+  width: 100%;
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 10px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: var(--transition-smooth);
+}
+
+.route-card.active .btn-route-action {
+  background: var(--accent);
+}
+
+.btn-route-action:hover {
+  opacity: 0.9;
+}
+
+/* Pantalla dividida en pantallas de escritorio */
+@media (min-width: 768px) {
+  .map-tab-container {
+    flex-direction: row;
+  }
+  
+  .map-view-wrapper {
+    flex: 2;
+    height: 100%;
+  }
+  
+  .map-info-panel {
+    flex: 1;
+    height: 100%;
+    max-height: none;
+    border-top: none;
+    border-left: 1px solid var(--border-color);
+  }
+}

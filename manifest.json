@@ -1,0 +1,25 @@
+{
+  "name": "BarrioConecta Durango",
+  "short_name": "BarrioConecta",
+  "description": "Busca y apoya a comercios locales de Durango con asistencia de voz e inteligencia artificial.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0c0c0e",
+  "theme_color": "#d97706",
+  "orientation": "portrait-primary",
+  "categories": ["shopping", "maps", "productivity"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ]
+}

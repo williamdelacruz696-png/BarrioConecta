@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>BarrioConecta Durango - PWA</title>
+  
+  <!-- Config PWA -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#d97706">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BarrioConecta">
+  
+  <!-- Hojas de Estilo -->
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/chat.css">
+  <link rel="stylesheet" href="./css/map.css">
+  <link rel="stylesheet" href="./css/accessibility.css">
+  
+  <!-- Leaflet CSS desde CDN (se cachea por el Service Worker) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+</head>
+<body>
+
+  <!-- Banner de Advertencia de Modo Offline -->
+  <div id="offline-banner" class="hidden" role="alert" aria-live="assertive">
+    <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M15.384 6.115a.485.485 0 0 0-.047-.736A12.444 12.444 0 0 0 8 3 12.44 12.44 0 0 0 .663 5.379a.485.485 0 0 0-.048.736.518.518 0 0 0 .668.05A11.448 11.448 0 0 1 8 4c2.507 0 4.827.802 6.716 2.164.205.148.49.13.668-.049z"/>
+      <path d="M13.229 8.271a.482.482 0 0 0-.063-.745A9.455 9.455 0 0 0 8 6c-1.905 0-3.68.56-5.166 1.526a.48.48 0 0 0-.063.745.525.525 0 0 0 .652.065A8.46 8.46 0 0 1 8 7a8.46 8.46 0 0 1 4.577 1.336c.205.132.48.108.652-.065zm-2.183 2.183c.226-.226.185-.605-.1-.75A6.473 6.473 0 0 0 8 9c-1.187 0-2.302.318-3.268.874-.285.165-.34.524-.114.75l.013.013c.188.188.48.163.639-.042A5.474 5.474 0 0 1 8 10c1.026 0 1.979.28 2.793.766.158.094.451.087.639-.101l.014-.014zM9.578 12.578c.292-.292.23-.78-.14-.928A3.972 3.972 0 0 0 8 11c-.531 0-1.033.104-1.493.293-.37.148-.43.585-.14.875l.027.027c.208.208.532.184.7-.052.263-.371.574-.429.906-.429.333 0 .643.058.906.43.168.235.492.259.7.051l.028-.028zM8.75 14a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0z"/>
+    </svg>
+    <span>Modo sin conexión — Resultados locales y búsquedas básicas</span>
+  </div>
+
+  <!-- Cabecera de la App -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon" aria-hidden="true">🏬</div>
+      <div class="logo-text">
+        <h1>BarrioConecta</h1>
+        <span>Durango Centro</span>
+      </div>
+    </div>
+    <div class="accessibility-bar">
+      <!-- Botón de Modo Lectura en Voz Alta -->
+      <button id="btn-toggle-tts" class="btn-icon-toggle" aria-label="Activar o desactivar lectura automática de respuestas" title="Lectura de respuestas">
+        <span aria-hidden="true">🔊</span>
+        <span>Voz Auto</span>
+      </button>
+      <!-- Botón de Alto Contraste y Texto Grande -->
+      <button id="btn-toggle-accessibility" class="btn-icon-toggle" aria-label="Activar modo de alto contraste y letras grandes para adultos mayores" title="Modo Accesibilidad">
+        <span aria-hidden="true">👁️♿</span>
+        <span>Agrandar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Banner Opcional de Instalación PWA (se muestra dinámicamente) -->
+  <div id="install-pwa-banner" class="hidden" style="background-color: var(--primary-light); border-bottom: 2px solid var(--primary); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 900;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="font-size: 1.5rem;">📱</span>
+      <div>
+        <p style="font-weight: 700; font-size: 0.9rem; color: var(--text-primary);">¡Instala BarrioConecta!</p>
+        <p style="font-size: 0.75rem; color: var(--text-secondary);">Accede más rápido y úsala sin internet.</p>
+      </div>
+    </div>
+    <button onclick="window.instalarPWA()" class="btn-card-action" style="background-color: var(--primary); border-color: var(--primary); color: white; padding: 8px 16px;" aria-label="Instalar aplicación en tu pantalla de inicio">
+      Instalar
+    </button>
+  </div>
+
+  <!-- Contenedor de Vistas Principales -->
+  <main>
+
+    <!-- VISTA 1: CHAT ASISTENTE (Por defecto) -->
+    <section id="tab-chat" class="tab-content active" aria-label="Sección del Chat Asistente Inteligente">
+      <div class="chat-container">
+        <!-- Lista de Mensajes -->
+        <div id="chat-messages" class="messages-list" role="log">
+          <!-- Tarjeta de Bienvenida -->
+          <div class="welcome-card glass-panel">
+            <span style="font-size: 3rem;" aria-hidden="true">👋🤠</span>
+            <h2>¡Hola! Bienvenido a BarrioConecta</h2>
+            <p>Pregúntame hablando o escribiendo lo que buscas hoy en Durango (ej. unas gorditas ricas, mezcal tradicional, plomero a domicilio o artesanías).</p>
+            
+            <div class="suggested-chips">
+              <button class="chip" onclick="window.enviarMensajeRapido('gorditas baratas')">
+                <span>🌮</span> Gorditas de Cocedor
+              </button>
+              <button class="chip" onclick="window.enviarMensajeRapido('quiero mezcal tradicional')">
+                <span>🍾</span> Mezcal Artesanal
+              </button>
+              <button class="chip" onclick="window.enviarMensajeRapido('llavero de alacran')">
+                <span>🦂</span> Recuerdos con Alacrán
+              </button>
+              <button class="chip" onclick="window.enviarMensajeRapido('necesito un electricista')">
+                <span>🔌</span> Electricista de Barrio
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Área de Entrada de Mensaje -->
+        <div class="chat-input-area">
+          <div class="chat-input-wrapper">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Pregunta o escribe tu búsqueda..." aria-label="Escribe tu búsqueda de negocios locales aquí">
+            <button id="btn-send-chat" class="input-action-btn btn-send" aria-label="Enviar consulta">
+              <svg width="24" height="24" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.26.41a.5.5 0 0 0 .886-.083l6-15Zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.236-.236 1.178Z"/>
+              </svg>
+            </button>
+          </div>
+          
+          <!-- Botón de Micrófono Gigante para Accesibilidad por Voz -->
+          <div class="btn-mic-container">
+            <div class="mic-wave" aria-hidden="true"></div>
+            <div class="mic-wave" aria-hidden="true"></div>
+            <div class="mic-wave" aria-hidden="true"></div>
+            <button id="btn-mic-chat" class="btn-mic-main" aria-label="Buscar dictando por voz alta (presiona para empezar a hablar)">
+              🎙️
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: EXPLORAR MAPA Y RUTAS -->
+    <section id="tab-map" class="tab-content" aria-label="Sección de Mapa y Rutas">
+      <div class="map-tab-container">
+        
+        <!-- Mapa Superior -->
+        <div class="map-view-wrapper">
+          <div id="map" aria-label="Mapa interactivo de Durango. Muestra ubicaciones y trayectos de ruta."></div>
+        </div>
+        
+        <!-- Panel Inferior Deslizable/Pestañas internas -->
+        <div class="map-info-panel">
+          <div class="panel-header-tabs" role="tablist">
+            <button id="btn-panel-places" class="panel-tab-btn active" role="tab" aria-selected="true" aria-controls="panel-places-content">
+              <span>🏪</span> Negocios
+            </button>
+            <button id="btn-panel-routes" class="panel-tab-btn" role="tab" aria-selected="false" aria-controls="panel-routes-content">
+              <span>🗺️</span> Rutas de Barrio
+            </button>
+          </div>
+          
+          <!-- Lista de Negocios Encontrados -->
+          <div id="panel-places-content" class="panel-tab-content active" role="tabpanel">
+            <div id="places-list-container" class="places-cards-list">
+              <p style="text-align: center; color: var(--text-secondary); margin-top: 20px;">Utiliza el Chat Asistente para buscar locales. Aquí aparecerán los detalles de tu búsqueda.</p>
+            </div>
+          </div>
+          
+          <!-- Rutas Temáticas del Municipio (Eje 3) -->
+          <div id="panel-routes-content" class="panel-tab-content" role="tabpanel">
+            <div class="routes-list">
+              
+              <!-- Ruta 1 -->
+              <div class="route-card glass-panel" id="route-gorditas" onclick="window.activarRutaTematica('gorditas')">
+                <div class="route-title">
+                  <span>Ruta de la Gordita y Antojito</span>
+                  <span>⭐ 4 paradas</span>
+                </div>
+                <p class="route-desc">Visita las cenadurías y puestos de gorditas de cocedor más tradicionales de Durango Centro.</p>
+                <div class="route-stops">
+                  <span class="stop-tag">1. Doña María</span>
+                  <span class="stop-tag">2. Cenaduría Lupita</span>
+                  <span class="stop-tag">3. Gorditas Coronado</span>
+                  <span class="stop-tag">4. Tacos Los Cuñados</span>
+                </div>
+                <button class="btn-route-action" aria-label="Ver Ruta de la Gordita en el mapa">
+                  🗺️ Trazar Ruta
+                </button>
+              </div>
+
+              <!-- Ruta 2 -->
+              <div class="route-card glass-panel" id="route-mezcal" onclick="window.activarRutaTematica('mezcal')">
+                <div class="route-title">
+                  <span>Ruta del Mezcal y el Alacrán</span>
+                  <span>🦂 3 paradas</span>
+                </div>
+                <p class="route-desc">Recorrido cultural y de souvenirs. Conoce la elaboración de mezcal de agave Cenizo y artesanías locales.</p>
+                <div class="route-stops">
+                  <span class="stop-tag">1. Alacrán Viajero</span>
+                  <span class="stop-tag">2. Artesanías Centauro</span>
+                  <span class="stop-tag">3. Lágrimas de Mezcal</span>
+                </div>
+                <button class="btn-route-action" aria-label="Ver Ruta del Mezcal en el mapa">
+                  🗺️ Trazar Ruta
+                </button>
+              </div>
+
+              <!-- Ruta 3 -->
+              <div class="route-card glass-panel" id="route-hogar" onclick="window.activarRutaTematica('hogar')">
+                <div class="route-title">
+                  <span>Ruta de Oficios de Barrio</span>
+                  <span>🔧 3 paradas</span>
+                </div>
+                <p class="route-desc">Directorio de servicios para el hogar rápidos (plomeros, electricistas y tiendas en Analco).</p>
+                <div class="route-stops">
+                  <span class="stop-tag">1. Plomero Gómez</span>
+                  <span class="stop-tag">2. Eléctrico Analco</span>
+                  <span class="stop-tag">3. MiniSúper Esquina</span>
+                </div>
+                <button class="btn-route-action" aria-label="Ver Ruta de Servicios en el mapa">
+                  🗺️ Trazar Ruta
+                </button>
+              </div>
+              
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: REGISTRO ULTRA-FÁCIL (Eje 2) -->
+    <section id="tab-register" class="tab-content" aria-label="Sección de Registro para Comerciantes">
+      <div style="padding: 24px; overflow-y: auto; height: 100%;">
+        
+        <div class="glass-panel" style="padding: 24px; max-width: 500px; margin: 0 auto;">
+          <h2 style="font-size: 1.5rem; color: var(--secondary); margin-bottom: 8px; font-weight: 700; text-align: center;">Registro de Comercio Rápido</h2>
+          <p style="font-size: 0.9rem; color: var(--text-secondary); text-align: center; margin-bottom: 24px;">Registra tu negocio en menos de 2 minutos. Puedes usar tu voz para rellenar los datos.</p>
+          
+          <form id="form-register-business" onsubmit="event.preventDefault();" style="display: flex; flex-direction: column; gap: 20px;">
+            
+            <!-- Campo 1: Nombre del Negocio -->
+            <div class="form-group" style="display: flex; flex-direction: column; gap: 6px;">
+              <label for="reg-nombre" style="font-weight: 600; font-size: 0.95rem;">1. ¿Cómo se llama tu negocio?</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" id="reg-nombre" class="form-input" style="flex: 1; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: var(--border-radius-md); color: white; font-size: 1rem; outline: none;" placeholder="Ej. Abarrotes Lupita" required>
+                <button type="button" class="btn-icon-toggle" onclick="window.dictarCampo('reg-nombre')" aria-label="Llenar nombre del negocio con dictado por voz">🎙️</button>
+              </div>
+            </div>
+
+            <!-- Campo 2: Categoría / Qué vende -->
+            <div class="form-group" style="display: flex; flex-direction: column; gap: 6px;">
+              <label for="reg-categoria" style="font-weight: 600; font-size: 0.95rem;">2. ¿Qué vendes u ofreces?</label>
+              <select id="reg-categoria" class="form-select" style="padding: 12px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--border-radius-md); color: white; font-size: 1rem; outline: none;" required>
+                <option value="" disabled selected>Elige una opción...</option>
+                <option value="antojitos duranguenses">Antojitos Duranguenses / Gorditas</option>
+                <option value="mezcal duranguense">Mezcal de Durango</option>
+                <option value="artesanías con alacrán">Artesanías / Souvenirs</option>
+                <option value="servicios para el hogar">Servicios para el Hogar (Plomería/Eléctrico/Oficio)</option>
+                <option value="abarrotes y snacks">Abarrotes / Tiendita de Barrio</option>
+              </select>
+            </div>
+
+            <!-- Campo 3: Ubicación y Dirección -->
+            <div class="form-group" style="display: flex; flex-direction: column; gap: 6px;">
+              <label for="reg-direccion" style="font-weight: 600; font-size: 0.95rem;">3. ¿Dónde está ubicado?</label>
+              <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                <input type="text" id="reg-direccion" class="form-input" style="flex: 1; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: var(--border-radius-md); color: white; font-size: 1rem; outline: none;" placeholder="Ej. Calle Constitución 102" required>
+                <button type="button" class="btn-icon-toggle" onclick="window.dictarCampo('reg-direccion')" aria-label="Llenar dirección con dictado por voz">🎙️</button>
+              </div>
+              <button type="button" id="btn-gps-register" class="btn-icon-toggle" style="justify-content: center; width: 100%;" aria-label="Obtener mi ubicación GPS actual automáticamente">
+                📍 Usar mi ubicación GPS actual
+              </button>
+              <span id="gps-status" style="font-size: 0.75rem; color: var(--accent); text-align: center; display: block;"></span>
+            </div>
+
+            <!-- Campo 4: Oferta / Promoción (Opcional) -->
+            <div class="form-group" style="display: flex; flex-direction: column; gap: 6px;">
+              <label for="reg-oferta" style="font-weight: 600; font-size: 0.95rem;">4. ¿Tienes alguna oferta para el cliente? (Opcional)</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" id="reg-oferta" class="form-input" style="flex: 1; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: var(--border-radius-md); color: white; font-size: 1rem; outline: none;" placeholder="Ej. 10% de descuento en el total">
+                <button type="button" class="btn-icon-toggle" onclick="window.dictarCampo('reg-oferta')" aria-label="Llenar oferta con dictado por voz">🎙️</button>
+              </div>
+            </div>
+
+            <!-- Botón de Envío -->
+            <button type="button" id="btn-submit-register" class="btn-large" style="margin-top: 10px;" aria-label="Completar registro de mi negocio local">
+              ✅ Registrar Negocio
+            </button>
+            
+          </form>
+        </div>
+        
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Navegación por pestañas inferior (Diseño móvil) -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="window.switchTab('chat')" aria-label="Ir a pestaña de Chat Asistente Inteligente">
+      <i aria-hidden="true">💬</i>
+      <span>Asistente</span>
+    </button>
+    <button class="tab-btn" onclick="window.switchTab('map')" aria-label="Ir a pestaña de Mapa y Rutas">
+      <i aria-hidden="true">🗺️</i>
+      <span>Mapa</span>
+    </button>
+    <button class="tab-btn" onclick="window.switchTab('register')" aria-label="Ir a pestaña de Registro de Comercio">
+      <i aria-hidden="true">➕</i>
+      <span>Registrar</span>
+    </button>
+  </nav>
+
+  <!-- Carga de Leaflet JS desde CDN -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Carga de Archivos de Configuración y Lógica -->
+  <script src="./config.js"></script>
+  <script src="./js/speech.js"></script>
+  <script src="./js/db.js"></script>
+  <script src="./js/osm.js"></script>
+  <script src="./js/search.js"></script>
+  <script src="./js/gemini.js"></script>
+  <script src="./js/map.js"></script>
+  <script src="./js/pwa.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

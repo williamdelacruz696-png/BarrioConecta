@@ -1,0 +1,260 @@
+/* --- MODO DE ACCESIBILIDAD ALTO CONTRASTE Y TEXTO GIGANTE --- */
+
+body.accessibility-mode {
+  --font-scale: 1.3;
+  --bg-color: #000000;         /* Negro puro */
+  --bg-surface: #000000;       /* Negro puro */
+  --bg-surface-glass: #000000; /* Negro puro */
+  --border-color: #ffffff;     /* Bordes blancos gruesos */
+  
+  --primary: #ffff00;          /* Amarillo brillante de alto contraste */
+  --primary-hover: #ffff00;
+  --primary-light: rgba(255, 255, 0, 0.2);
+  
+  --secondary: #ffff00;
+  --accent: #00ff00;           /* Verde de alto contraste */
+  --accent-light: rgba(0, 255, 0, 0.2);
+  
+  --text-primary: #ffffff;     /* Blanco puro */
+  --text-secondary: #ffff00;   /* Amarillo brillante para secundaria */
+  --text-muted: #ffffff;       /* Todo blanco para legibilidad */
+}
+
+/* Modificaciones generales para accesibilidad */
+body.accessibility-mode * {
+  border-width: 2px !important; /* Bordes gruesos y perceptibles */
+  text-shadow: none !important;
+  box-shadow: none !important;  /* Quitar sombras sutiles que reducen contraste */
+}
+
+body.accessibility-mode header {
+  border-bottom: 3px solid #ffffff !important;
+  padding: 20px 16px;
+}
+
+body.accessibility-mode .logo-text h1 {
+  -webkit-text-fill-color: initial !important;
+  color: #ffffff !important;
+  background: none !important;
+}
+
+/* Agrandar botones e inputs */
+body.accessibility-mode .btn-icon-toggle {
+  padding: 14px 20px;
+  font-size: 1.25rem;
+  border: 3px solid #ffffff !important;
+}
+
+body.accessibility-mode .btn-icon-toggle.active {
+  border-color: #ffff00 !important;
+  background-color: #ffff00 !important;
+  color: #000000 !important;
+}
+
+body.accessibility-mode .tab-btn {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #ffffff;
+  padding: 12px 0;
+}
+
+body.accessibility-mode .tab-btn.active {
+  color: #ffff00 !important;
+  border-bottom: 4px solid #ffff00 !important;
+}
+
+body.accessibility-mode .tab-btn i {
+  font-size: 2rem !important;
+}
+
+body.accessibility-mode .nav-tabs {
+  border-top: 3px solid #ffffff !important;
+}
+
+/* Chat accesible */
+body.accessibility-mode .message-bubble {
+  font-size: 1.25rem !important;
+  font-weight: bold !important;
+  line-height: 1.6;
+  border: 3px solid #ffffff !important;
+  padding: 18px 24px;
+}
+
+body.accessibility-mode .message.user .message-bubble {
+  background-color: #000000 !important;
+  color: #ffff00 !important;
+  border-color: #ffff00 !important;
+}
+
+body.accessibility-mode .message.bot .message-bubble {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+body.accessibility-mode .speak-btn {
+  width: 50px !important;
+  height: 50px !important;
+  background-color: #ffff00 !important;
+  color: #000000 !important;
+  border: 2px solid #ffffff !important;
+}
+
+body.accessibility-mode .speak-btn i {
+  font-size: 1.6rem !important;
+}
+
+body.accessibility-mode .speak-header {
+  font-size: 1.05rem !important;
+  color: #ffff00 !important;
+}
+
+/* Caja de entrada accesible */
+body.accessibility-mode .chat-input-area {
+  padding: 20px 10px;
+  border-top: 3px solid #ffffff !important;
+  gap: 16px;
+}
+
+body.accessibility-mode .chat-input-wrapper {
+  border: 3px solid #ffffff !important;
+  border-radius: var(--border-radius-md);
+  padding: 6px 20px;
+}
+
+body.accessibility-mode .chat-input {
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+body.accessibility-mode .btn-send {
+  font-size: 2rem !important;
+  color: #ffff00 !important;
+  padding: 10px;
+}
+
+/* Micrófono súper accesible */
+body.accessibility-mode .btn-mic-main {
+  width: 75px !important;
+  height: 75px !important;
+  font-size: 2.2rem !important;
+  border: 4px solid #ffffff !important;
+}
+
+body.accessibility-mode .btn-mic-main.listening {
+  background-color: #ff0000 !important;
+  border-color: #ffffff !important;
+}
+
+/* Listados y tarjetas accesibles */
+body.accessibility-mode .place-card, 
+body.accessibility-mode .route-card {
+  background: #000000 !important;
+  border: 3px solid #ffffff !important;
+  padding: 20px;
+}
+
+body.accessibility-mode .place-card:hover, 
+body.accessibility-mode .route-card:hover {
+  border-color: #ffff00 !important;
+}
+
+body.accessibility-mode .place-name, 
+body.accessibility-mode .route-title {
+  font-size: 1.35rem !important;
+  color: #ffff00 !important;
+}
+
+body.accessibility-mode .place-desc, 
+body.accessibility-mode .route-desc {
+  font-size: 1.15rem !important;
+  color: #ffffff !important;
+  line-height: 1.5;
+}
+
+body.accessibility-mode .place-address {
+  font-size: 1.05rem !important;
+  color: #ffffff !important;
+}
+
+body.accessibility-mode .place-offer {
+  font-size: 1.15rem !important;
+  color: #00ff00 !important;
+}
+
+body.accessibility-mode .btn-card-action,
+body.accessibility-mode .btn-route-action {
+  font-size: 1.15rem !important;
+  padding: 12px 24px;
+  border: 3px solid #ffffff !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+body.accessibility-mode .btn-card-action:hover,
+body.accessibility-mode .btn-route-action:hover {
+  background-color: #ffff00 !important;
+  color: #000000 !important;
+}
+
+body.accessibility-mode .stop-tag {
+  font-size: 1rem !important;
+  padding: 6px 12px;
+  border: 2px solid #ffffff !important;
+}
+
+/* Estilos de inputs de registro accesibles */
+body.accessibility-mode .form-group label {
+  font-size: 1.25rem !important;
+  font-weight: bold !important;
+  color: #ffff00 !important;
+}
+
+body.accessibility-mode .form-input,
+body.accessibility-mode .form-select {
+  font-size: 1.25rem !important;
+  padding: 16px !important;
+  border: 3px solid #ffffff !important;
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+body.accessibility-mode .form-input:focus,
+body.accessibility-mode .form-select:focus {
+  border-color: #ffff00 !important;
+}
+
+/* Modificación de Leaflet en alto contraste */
+body.accessibility-mode .leaflet-tile-pane {
+  filter: invert(100%) brightness(120%) contrast(150%) saturate(0%);
+}
+
+body.accessibility-mode .leaflet-popup-content-wrapper {
+  background: #000000 !important;
+  border: 3px solid #ffffff !important;
+  color: #ffffff !important;
+}
+
+body.accessibility-mode .leaflet-popup-content h3 {
+  color: #ffff00 !important;
+  font-size: 1.2rem !important;
+}
+
+body.accessibility-mode .leaflet-popup-content p {
+  color: #ffffff !important;
+  font-size: 1rem !important;
+}
+
+/* Chips de sugerencias accesibles */
+body.accessibility-mode .chip {
+  font-size: 1.1rem !important;
+  padding: 12px 20px !important;
+  border: 3px solid #ffffff !important;
+  font-weight: bold;
+}
+
+body.accessibility-mode .chip:hover {
+  background-color: #ffff00 !important;
+  color: #000000 !important;
+  border-color: #ffff00 !important;
+}
